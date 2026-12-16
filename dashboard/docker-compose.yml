@@ -1,0 +1,9 @@
+services:
+  envoy-dashboard:
+    image: nginx:alpine
+    container_name: envoy-dashboard
+    restart: unless-stopped
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    ports:
+      - "8002:80"

@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vallabhassery 6kW Enphase</title>
+<style>
+:root{--bg:#0e0f12;--card:#17191e;--card-2:#1d2027;--border:#272b33;--text:#f1f3f6;--muted:#8b93a1;--faint:#5d6472;--green:#2fbf71;--amber:#f0a33a;--red:#ef5350;--blue:#4da3ff;--yellow:#f5c542;--grey:#5d6472;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1200px;margin:0 auto;padding:16px;}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-0.01em;}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--border);}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--grey);}
+.pill.online{color:var(--green);border-color:rgba(47,191,113,.35);}
+.pill.online .dot{background:var(--green);box-shadow:0 0 0 4px rgba(47,191,113,.18);}
+.pill.stale{color:var(--amber);border-color:rgba(240,163,58,.35);}
+.pill.stale .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(240,163,58,.18);}
+.pill.offline{color:var(--red);border-color:rgba(239,83,80,.35);}
+.pill.offline .dot{background:var(--red);box-shadow:0 0 0 4px rgba(239,83,80,.18);}
+.asof{font-size:13px;color:var(--muted);margin-top:6px;}
+h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:28px 0 12px;}
+.hint{font-size:13px;color:var(--muted);margin:-6px 0 12px;}
+.summary{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.card.hero{background:linear-gradient(160deg,#1b2a22 0%,var(--card) 60%);border-color:rgba(47,191,113,.25);}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.value{font-size:30px;font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums;}
+.unit{font-size:15px;font-weight:500;color:var(--muted);margin-left:6px;}
+.meta{font-size:12px;color:var(--faint);margin-top:8px;}
+.arrays{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.offline-banner .value{color:var(--red);}
+
+.roof{display:flex;flex-direction:column;gap:8px;padding:12px 8px;border:1px solid var(--border);border-radius:16px;background:#121418;}
+.dir{font-size:12px;font-weight:700;color:var(--faint);text-align:center;letter-spacing:.1em;}
+.roofrow{display:grid;grid-template-columns:16px 1fr 16px;align-items:center;gap:4px;}
+.prow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.tile{background:var(--card-2);border:1px solid var(--border);border-top:3px solid var(--grey);border-radius:10px;padding:7px 5px;min-width:0;cursor:pointer;}
+.tile.ok{border-top-color:var(--green);}
+.tile.low{border-top-color:var(--amber);}
+.tile.offline{border-top-color:var(--red);}
+.tile.idle{border-top-color:var(--grey);}
+.tile.selected{outline:2px solid var(--blue);outline-offset:1px;}
+.phase{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.phase.red{color:var(--red);}
+.phase.blue{color:var(--blue);}
+.phase.yellow{color:var(--yellow);}
+.serial{font-size:9px;color:var(--faint);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.serial-full{display:none;}
+.watts{font-size:17px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.watts .u{font-size:10px;color:var(--muted);margin-left:2px;font-weight:500;}
+.tile .meta{display:none;}
+.badge{display:none;}
+.detail{display:none;margin-top:12px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;font-size:14px;line-height:1.6;white-space:pre-line;}
+.detail.show{display:block;}
+
+@media(min-width:700px){
+  .wrap{padding:24px;}
+  .roof{padding:18px 14px;}
+  .roofrow{grid-template-columns:22px 1fr 22px;gap:8px;}
+  .prow{gap:12px;}
+  .tile{padding:14px 14px 12px;cursor:default;}
+  .tile.selected{outline:none;}
+  .phase{font-size:11px;}
+  .serial{font-size:11px;}
+  .serial-short{display:none;}
+  .serial-full{display:inline;}
+  .watts{font-size:24px;margin-top:6px;}
+  .watts .u{font-size:13px;}
+  .tile .meta{display:block;font-size:12px;color:var(--faint);margin-top:6px;line-height:1.5;white-space:pre-line;}
+  .badge{display:inline-block;margin-top:10px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.06);color:var(--muted);}
+  .tile.ok .badge{color:var(--green);background:rgba(47,191,113,.12);}
+  .tile.low .badge{color:var(--amber);background:rgba(240,163,58,.12);}
+  .tile.offline .badge{color:var(--red);background:rgba(239,83,80,.12);}
+  .detail{display:none !important;}
+}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;z-index:10;}
+.modal.show{display:flex;}
+.sheet{background:var(--card);border:1px solid var(--border);border-radius:16px 16px 0 0;padding:18px;width:100%;max-width:520px;max-height:80vh;overflow:auto;}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:15px;margin-bottom:12px;}
+.sheet-head button{background:none;border:0;color:var(--text);font-size:26px;line-height:1;cursor:pointer;}
+#modalBody{font-size:14px;line-height:1.7;white-space:pre-line;}
+.htabs{display:flex;gap:6px;margin-bottom:10px;}
+.htabs button,.hnav button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;}
+.htabs button.active{background:rgba(77,163,255,.15);border-color:var(--blue);color:var(--blue);}
+.hnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:600;}
+.hnav #htitle{flex:1;text-align:center;}
+.hnav .today{font-size:12px;}
+.hsum{margin-top:0;}
+.bars{display:flex;align-items:flex-end;gap:4px;height:180px;padding:12px 6px 0;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-top:12px;}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;min-width:0;}
+.bar .fill{width:100%;background:var(--blue);border-radius:4px 4px 0 0;}
+.bar.best .fill{background:var(--green);}
+.bar.empty .fill{background:var(--card-2);}
+.bar .bv{font-size:10px;color:var(--muted);margin-bottom:3px;white-space:nowrap;}
+.bar .bl{font-size:10px;color:var(--faint);margin-top:4px;white-space:nowrap;overflow:hidden;max-width:100%;}
+.bar.empty .fill{background:#2a2f38;}
+.bl.hv{font-size:9px;}
+@media(max-width:700px){
+  .bl.hv{font-size:9px;}
+}
+#hhint{margin-top:14px;padding-top:4px;}
+.bar .bv{font-size:10px;color:var(--text);margin-bottom:3px;white-space:nowrap;}
+.bar .bv.dense{font-size:8px;margin-bottom:2px;overflow:hidden;max-width:100%;}
+.bar .fill{position:relative;}
+.bar .bv{position:absolute;left:50%;top:4px;transform:translateX(-50%);font-size:10px;font-weight:600;color:#fff;white-space:nowrap;pointer-events:none;}
+.bars.vert .bar .bv{writing-mode:vertical-rl;transform:rotate(180deg);left:50%;margin-left:-5px;top:6px;font-size:9px;}
+.energy{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:12px;}
+.phases{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;}
+.ph{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.ln{font-size:13px;color:var(--muted);margin-top:6px;}
+.ln b{color:var(--text);font-weight:600;}
+@media(max-width:600px){.phases{grid-template-columns:1fr;}}
+.bar.nb-imp .fill{background:#e5484d;}
+.bar.nb-exp .fill{background:#2fbf71;}
+.bar.empty .fill{background:#2a2f38;}
+#nhint{margin-top:14px;padding-top:4px;}
+.mtabs{display:flex;gap:6px;margin-bottom:10px;}
+.mtabs button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;}
+.mtabs button.active{background:rgba(77,163,255,.15);border-color:var(--blue);color:var(--blue);}
+#flowbar{margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Vallabhassery 6kW Enphase</h1>
+      <div class="asof" id="asof">Connecting…</div>
+    </div>
+    <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">connecting</span></div>
+  </header>
+
+  <section class="summary" id="cards">
+    <div class="card hero">
+      <div class="label">Right now</div>
+      <div class="value" id="now">--<span class="unit">kW</span></div>
+      <div class="meta" id="nowAsOf"></div>
+    </div>
+    <div class="card">
+      <div class="label">Today</div>
+      <div class="value" id="today">--<span class="unit">Wh</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Last 7 days</div>
+      <div class="value" id="week">--<span class="unit">Wh</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Lifetime</div>
+      <div class="value" id="life">--<span class="unit">Wh</span></div>
+    </div>
+  </section>
+
+  <h2>Energy flow</h2>
+  <section class="energy" id="energy"></section>
+  <h2>Arrays</h2>
+  <section class="arrays" id="arrays"></section>
+
+  <h2>Panels</h2>
+  <div class="hint" id="tilesSum"></div>
+  <section class="roof">
+    <div class="dir">N</div>
+    <div id="rows"></div>
+    <div class="dir">S</div>
+  </section>
+  <div class="detail" id="detail"></div>
+
+  <h2>History</h2>
+  <div class="mtabs" id="hmetric">
+    <button data-k="prod" onclick="setMetric('prod')">Production</button>
+    <button data-k="net" onclick="setMetric('net')">Grid Net Use</button>
+  </div>
+  <div class="htabs">
+    <button data-m="day" onclick="setMode('day')">Day</button>
+    <button data-m="week" onclick="setMode('week')">Week</button>
+    <button data-m="month" onclick="setMode('month')">Month</button>
+    <button data-m="year" onclick="setMode('year')">Year</button>
+  </div>
+  <div class="hnav">
+    <button onclick="step(-1)">&#8249;</button>
+    <span id="htitle"></span>
+    <button onclick="step(1)">&#8250;</button>
+    <button class="today" onclick="goToday()">Today</button>
+  </div>
+  <section class="summary hsum" id="hsum"></section>
+  <div class="bars" id="bars"></div>
+  <div class="hint" id="hhint"></div>
+
+</div>
+
+<script>
+const EXPORTER_URL = `http://${location.hostname}:9877/json`;
+const POLL_MS = 30000;
+const STALE_DATA_S = 180;
+
+// Physical layout as drawn, top row first. Left = W, right = E.
+// Serials not listed here are shown in an extra row at the end.
+const LAYOUT = [];
+
+let lastPanels = [];
+let selected = null;
+
+const $ = (id) => document.getElementById(id);
+const setVal = (id, value, unit) => { $(id).innerHTML = `${value}<span class="unit">${unit}</span>`; };
+
+function fmtEnergy(wh) {
+  const k = wh / 1000;
+  return [k < 10 ? k.toFixed(2) : k.toFixed(1), "kWh"];
+}
+
+const STATUS_TEXT = {
+  ok: "normal",
+  low: "low output",
+  offline: "not reporting",
+  idle: "system idle",
+};
+
+function ago(unixSeconds) {
+  const s = Math.max(0, Math.round(Date.now() / 1000 - unixSeconds));
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  return `${Math.round(s / 3600)} h ago`;
+}
+
+function fmtPeakTime(unixSeconds) {
+  if (!unixSeconds) return "time not tracked yet";
+  return new Date(unixSeconds * 1000).toLocaleString(undefined, {
+    day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+  });
+}
+
+function setPill(kind, text) {
+  $("statusPill").className = `pill ${kind}`;
+  $("statusText").textContent = text;
+}
+
+function renderEnergy(e) {
+  const box = $("energy");
+  box.replaceChildren();
+  if (!e || !e.phases) return;
+
+  const card = (label, value, sub) => {
+    const c = document.createElement("div");
+    c.className = "card";
+    const l = document.createElement("div");
+    l.className = "label";
+    l.textContent = label;
+    const v = document.createElement("div");
+    v.className = "value";
+    v.innerHTML = value;
+    const m = document.createElement("div");
+    m.className = "meta";
+    m.textContent = sub || "";
+    c.append(l, v, m);
+    return c;
+  };
+  const kw = (w) => `${(w / 1000).toFixed(2)}<span class="unit">kW</span>`;
+  const pct = (p) => (p == null ? "--" : `${p}<span class="unit">%</span>`);
+
+  box.append(
+    card("Solar", kw(e.solar), "from panels"),
+    card("House load", kw(e.house), "total use"),
+    card(e.grid < 0 ? "Exporting" : "Importing", kw(Math.abs(e.grid)),
+         e.grid < 0 ? "sent to grid" : "drawn from grid"),
+    card("Self-consumption", pct(e.selfCons), "solar used on site"),
+    card("Self-sufficiency", pct(e.selfSuff), "house met by solar")
+  );
+
+  const note = document.createElement("div");
+  note.className = "hint";
+  note.style.gridColumn = "1 / -1";
+  note.style.margin = "0";
+  note.textContent = e.balanced
+    ? "Meters balance: solar + grid = house load."
+    : `Meters differ by ${e.balanceErr} W, so the readings may be out of step.`;
+  box.append(note);
+
+  const row = document.createElement("div");
+  row.className = "phases";
+  row.style.gridColumn = "1 / -1";
+  for (const p of e.phases) {
+    const c = document.createElement("div");
+    c.className = "ph";
+    c.innerHTML =
+      `<div class="label">${p.phase}</div>` +
+      `<div class="ln">Solar <b>${p.solar} W</b></div>` +
+      `<div class="ln">House <b>${p.house} W</b></div>` +
+      `<div class="ln">Grid <b>${Math.abs(p.grid)} W</b> ${p.grid < 0 ? "export" : "import"}</div>`;
+    row.append(c);
+  }
+  box.append(row);
+}
+
+let histMetric = "prod";
+let energyDay = {};
+
+async function loadEnergy() {
+  try {
+    const r = await fetch(EXPORTER_URL.replace("/json", "/energyday"), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    energyDay = await r.json();
+    renderHistory();
+  } catch (e) {
+    // keep the last loaded data
+  }
+}
+
+function setMetric(k) { histMetric = k; renderHistory(); }
+
+const NET_LEGEND = '<span style="color:#e5484d">■</span> imported more &nbsp; <span style="color:#2fbf71">■</span> exported more &nbsp; <span style="color:#2a2f38">■</span> no record · tap a bar for details';
+
+function netText(a) {
+  const verdict = a.net > 0
+    ? `imported more by ${fmtKwh(a.net)} kWh`
+    : a.net < 0 ? `exported more by ${fmtKwh(-a.net)} kWh` : "balanced";
+  return `Imported: ${fmtKwh(a.imp)} kWh\nExported: ${fmtKwh(a.exp)} kWh\nNet: ${verdict}\nSolar: ${fmtKwh(a.sol)} kWh\nHouse: ${fmtKwh(a.house)} kWh`;
+}
+
+let netFlow = "net";
+function setFlow(k) { netFlow = k; renderHistory(); }
+
+function renderNetView() {
+  const { days, title } = periodOf();
+  $("htitle").textContent = title;
+  const stat = (l, v, s) =>
+    `<div class="card"><div class="label">${l}</div><div class="value">${v}</div><div class="meta">${s || ""}</div></div>`;
+  const kwh = (wh) => `${fmtKwh(wh)}<span class="unit">kWh</span>`;
+  const bars = $("bars");
+  bars.replaceChildren();
+
+  let fb = $("flowbar");
+  if (!fb) {
+    fb = document.createElement("div");
+    fb.id = "flowbar";
+    bars.before(fb);
+  }
+  fb.innerHTML =
+    `<div class="htabs">` +
+    `<button class="${netFlow === "net" ? "active" : ""}" onclick="setFlow('net')">Net</button>` +
+    `<button class="${netFlow === "imp" ? "active" : ""}" onclick="setFlow('imp')">Import</button>` +
+    `<button class="${netFlow === "exp" ? "active" : ""}" onclick="setFlow('exp')">Export</button>` +
+    `<button class="${netFlow === "house" ? "active" : ""}" onclick="setFlow('house')">House</button>` +
+    `</div>`;
+
+  const sumOf = (list) => {
+    const a = { imp: 0, exp: 0, sol: 0, house: 0, n: 0 };
+    for (const r of list) {
+      if (!r) continue;
+      a.imp += r.import; a.exp += r.export; a.sol += r.solar; a.house += r.house; a.n += 1;
+    }
+    a.net = a.imp - a.exp;
+    a.selfC = a.sol > 0 ? Math.round(100 * (a.sol - a.exp) / a.sol) : null;
+    return a;
+  };
+
+  const cards = (a) => {
+    const lab = a.net > 0 ? "Net import" : a.net < 0 ? "Net export" : "Net use";
+    const sub = a.net > 0 ? "more imported than exported" : a.net < 0 ? "more exported than imported" : "balanced";
+    return stat(lab, kwh(Math.abs(a.net)), sub) +
+      stat("Imported", kwh(a.imp), "from grid") +
+      stat("Exported", kwh(a.exp), "to grid") +
+      stat("House use", kwh(a.house), "total used in the house") +
+      stat("Self-consumption", a.selfC == null ? "--" : `${a.selfC}<span class="unit">%</span>`, "solar used on site");
+  };
+
+  const val = (x) => netFlow === "house" ? x.house : netFlow === "imp" ? x.imp : netFlow === "exp" ? x.exp : x.net;
+  const colour = (v) => netFlow === "house" ? "" : netFlow === "imp" ? "nb-imp" : netFlow === "exp" ? "nb-exp" : v > 0.5 ? "nb-imp" : v < -0.5 ? "nb-exp" : "";
+
+  if (hMode === "day") {
+    const r = energyDay[hAnchor] || null;
+    $("hsum").innerHTML = r ? cards(sumOf([r])) : stat("Net use", "--", "no record for this day");
+    $("hhint").innerHTML = netFlow === "house"
+      ? "Bars show house use each hour (recorded from now on) · tap a bar for details"
+      : NET_LEGEND;
+    bars.classList.remove("vert");
+    const curve = (r && r.curve) || {};
+    const hours = [];
+    for (let h = 0; h < 24; h++) {
+      let imp = 0, exp = 0, house = 0;
+      for (let k = h * 12; k < h * 12 + 12; k++) {
+        const c = curve[String(k)];
+        if (c) { imp += c.imp * 5 / 60; exp += c.exp * 5 / 60; house += (c.house || 0) * 5 / 60; }
+      }
+      hours.push({ h, imp, exp, net: imp - exp, house });
+    }
+    if (!hours.some((x) => x.imp > 0 || x.exp > 0)) {
+      $("hhint").innerHTML = NET_LEGEND + "<br>No hourly grid data for this day yet.";
+    }
+    const maxAbs = Math.max(1, ...hours.map((x) => Math.abs(val(x))));
+    const dayW = ((bars.clientWidth || 300) - 16) / 24;
+    const dayStep = dayW < 12 ? 5 : dayW < 18 ? 2 : 1;
+    hours.forEach((x) => {
+      const v = val(x);
+      const bar = document.createElement("div");
+      bar.className = "bar " + (Math.abs(v) < 0.5 ? "empty" : colour(v));
+      const px = Math.abs(v) < 0.5 ? 2 : Math.max(2, Math.round((Math.abs(v) / maxAbs) * 120));
+      const fill = document.createElement("div");
+      fill.className = "fill";
+      fill.style.height = px + "px";
+      if (px >= 18) {
+        const t = document.createElement("span");
+        t.className = "bv";
+        t.textContent = fmtKwh(Math.abs(v));
+        fill.append(t);
+      }
+      const lab = document.createElement("div");
+      lab.className = "bl";
+      lab.textContent = x.h % dayStep === 0 ? String(x.h) : "";
+      bar.append(fill, lab);
+      bar.onclick = () => openInfo(
+        `${fmtDay(hAnchor)}, ${String(x.h).padStart(2, "0")}:00 to ${String((x.h + 1) % 24).padStart(2, "0")}:00`,
+        `House: ${fmtKwh(x.house)} kWh\nImported: ${fmtKwh(x.imp)} kWh\nExported: ${fmtKwh(x.exp)} kWh\nNet: ${x.net > 0.005 ? "imported more by " + fmtKwh(x.net) + " kWh" : x.net < -0.005 ? "exported more by " + fmtKwh(-x.net) + " kWh" : "balanced"}`);
+      bars.append(bar);
+    });
+    return;
+  }
+
+  const recs = days.map((d) => ({ d, r: energyDay[d] || null }));
+  $("hsum").innerHTML = cards(sumOf(recs.map((x) => x.r)));
+  const withData = recs.filter((x) => x.r).length;
+  $("hhint").innerHTML = withData
+    ? NET_LEGEND
+    : NET_LEGEND + "<br>No net data for this period yet. Net recording started on 12 Dec.";
+  if (netFlow === "house") $("hhint").innerHTML = "Bars show the total energy the house used each day · tap a bar for details";
+
+  let items;
+  if (hMode === "year") {
+    const byM = {};
+    for (const x of recs) {
+      const k = x.d.slice(0, 7);
+      const m = byM[k] || (byM[k] = { key: k, label: monthShort(k), list: [] });
+      m.list.push(x.r);
+    }
+    items = Object.values(byM).map((m) => {
+      const a = sumOf(m.list);
+      return { key: m.key, label: m.label, has: a.n > 0, a, days: m.list.filter(Boolean).length };
+    });
+  } else {
+    items = recs.map((x) => ({
+      key: x.d,
+      label: hMode === "week" ? weekdayShort(x.d) : String(Number(x.d.slice(8))),
+      has: !!x.r,
+      a: sumOf([x.r]),
+    }));
+  }
+
+  const vals = items.map((i) => val(i.a));
+  const max = Math.max(1, ...vals.map((v) => Math.abs(v)));
+  const vert = items.length > 8;
+  bars.classList.toggle("vert", vert);
+  const slotW = ((bars.clientWidth || 300) - 16) / Math.max(items.length, 1);
+  const step = slotW < 12 ? 5 : slotW < 18 ? 2 : 1;
+  items.forEach((it, i) => {
+    const v = val(it.a);
+    const bar = document.createElement("div");
+    bar.className = "bar " + (!it.has ? "empty" : colour(v));
+    const px = it.has ? Math.max(2, Math.round((Math.abs(v) / max) * 120)) : 2;
+    const fill = document.createElement("div");
+    fill.className = "fill";
+    fill.style.height = px + "px";
+    if (it.has && px >= (vert ? 34 : 18)) {
+      const t = document.createElement("span");
+      t.className = "bv";
+      t.textContent = fmtKwh(Math.abs(v));
+      fill.append(t);
+    }
+    const lab = document.createElement("div");
+    lab.className = "bl";
+    lab.textContent = (i % step === 0 || i === items.length - 1) ? it.label : "";
+    bar.append(fill, lab);
+    bar.onclick = () => {
+      if (hMode === "year") {
+        const longName = new Date(it.key + "-01T00:00:00Z").toLocaleDateString(undefined,
+          { month: "long", year: "numeric", timeZone: "UTC" });
+        openInfo(longName,
+          it.has ? netText(it.a) + `\nDays recorded: ${it.days}` : "No record for this month.",
+          () => { hMode = "month"; hAnchor = it.key + "-01"; renderHistory(); });
+      } else {
+        openInfo(fmtDay(it.key),
+          it.has ? netText(it.a) : "No record for this day.",
+          () => { hMode = "day"; hAnchor = it.key; renderHistory(); });
+      }
+    };
+    bars.append(bar);
+  });
+}
+
+function renderHistory() {
+  if (!hAnchor) hAnchor = todayIST();
+  const fb = $("flowbar");
+  if (fb) fb.style.display = histMetric === "net" ? "" : "none";
+  if (histMetric === "net") {
+    document.querySelectorAll(".htabs button").forEach((b) =>
+      b.classList.toggle("active", b.dataset.m === hMode));
+    renderNetView();
+  } else {
+    renderProdView();
+  }
+  document.querySelectorAll("#hmetric button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.k === histMetric));
+}
+
+function renderArrays(arrays) {
+  const box = $("arrays");
+  box.replaceChildren();
+  let watts = 0, panels = 0, flagged = 0;
+  for (const [name, a] of Object.entries(arrays)) {
+    watts += a.watts;
+    panels += a.panels;
+    flagged += a.flagged;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = name;
+
+    const value = document.createElement("div");
+    value.className = "value";
+    value.innerHTML = `${(a.watts / 1000).toFixed(2)}<span class="unit">kW</span>`;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `${a.panels} panels · ${a.flagged} flagged`;
+
+    card.append(label, value, meta);
+    box.append(card);
+  }
+  return { watts, panels, flagged };
+}
+
+function renderTotal(total, meterW) {
+  const card = document.createElement("div");
+  card.className = "card hero";
+
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = "Total, all phases";
+
+  const value = document.createElement("div");
+  value.className = "value";
+  value.innerHTML = `${(total.watts / 1000).toFixed(2)}<span class="unit">kW</span>`;
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent =
+    `${total.panels} panels · ${total.flagged} flagged · Envoy meter ${(meterW / 1000).toFixed(2)} kW`;
+
+  card.append(label, value, meta);
+  $("arrays").append(card);
+}
+
+function phaseClass(arrayName) {
+  const n = (arrayName || "").toLowerCase();
+  if (n.startsWith("red")) return "red";
+  if (n.startsWith("blue")) return "blue";
+  if (n.startsWith("yellow")) return "yellow";
+  return "";
+}
+
+function phaseShort(arrayName) {
+  return (arrayName || "No phase").split(" ")[0];
+}
+
+function makeTile(p) {
+  const tile = document.createElement("div");
+  tile.className = `tile ${p.status}` + (p.serial === selected ? " selected" : "");
+
+  const phase = document.createElement("div");
+  phase.className = `phase ${phaseClass(p.array)}`;
+  phase.textContent = phaseShort(p.array);
+
+  const serial = document.createElement("div");
+  serial.className = "serial";
+  const shortSpan = document.createElement("span");
+  shortSpan.className = "serial-short";
+  shortSpan.textContent = "…" + p.serial.slice(-4);
+  const fullSpan = document.createElement("span");
+  fullSpan.className = "serial-full";
+  fullSpan.textContent = p.serial;
+  serial.append(shortSpan, fullSpan);
+
+  const watts = document.createElement("div");
+  watts.className = "watts";
+  watts.textContent = String(p.watts);
+  const unit = document.createElement("span");
+  unit.className = "u";
+  unit.textContent = "W";
+  watts.append(unit);
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const seen = p.lastReport
+    ? `${new Date(p.lastReport * 1000).toLocaleTimeString()} · ${ago(p.lastReport)}`
+    : "never";
+  meta.textContent =
+    `Peak ${p.maxWatts} W\n${fmtPeakTime(p.peakAt)}\nAt cap (≥479 W) ${p.capMinutes || 0} min today\nLast seen ${seen}`;
+
+  const badge = document.createElement("div");
+  badge.className = "badge";
+  badge.textContent = STATUS_TEXT[p.status] || p.status;
+
+  tile.append(phase, serial, watts, meta, badge);
+  tile.addEventListener("click", () => {
+    if (window.innerWidth >= 700) return;
+    openModal(p);
+  });
+  return tile;
+}
+
+function renderPanels(list) {
+  lastPanels = list;
+  const rowsBox = $("rows");
+  rowsBox.replaceChildren();
+
+  const bySerial = new Map(list.map((p) => [p.serial, p]));
+  const placed = new Set();
+  const rowsData = LAYOUT.map((row) => row.map((s) => bySerial.get(s)).filter(Boolean));
+  rowsData.forEach((r) => r.forEach((p) => placed.add(p.serial)));
+  const extra = list.filter((p) => !placed.has(p.serial));
+  if (extra.length) rowsData.push(extra);
+
+  for (const rowPanels of rowsData) {
+    if (!rowPanels.length) continue;
+    const wrap = document.createElement("div");
+    wrap.className = "roofrow";
+
+    const w = document.createElement("div");
+    w.className = "dir";
+    w.textContent = "W";
+
+    const e = document.createElement("div");
+    e.className = "dir";
+    e.textContent = "E";
+
+    const prow = document.createElement("div");
+    prow.className = "prow";
+    for (const p of rowPanels) prow.append(makeTile(p));
+
+    wrap.append(w, prow, e);
+    rowsBox.append(wrap);
+  }
+  renderDetail();
+}
+
+let modalSerial = null;
+
+function renderDetail() {
+  const modal = $("modal");
+  const p = lastPanels.find((x) => x.serial === modalSerial);
+  if (!p) { modal.classList.remove("show"); return; }
+  $("modalTitle").textContent = `${p.array || "No phase"} · ${p.serial}`;
+  $("modalBody").textContent =
+    `Now: ${p.watts} W (${STATUS_TEXT[p.status] || p.status})\n` +
+    `Peak: ${p.maxWatts} W, ${fmtPeakTime(p.peakAt)}\n` +
+    `At cap (≥479 W): ${p.capMinutes || 0} min today\n` +
+    `Last seen: ${p.lastReport ? new Date(p.lastReport * 1000).toLocaleString() + " (" + ago(p.lastReport) + ")" : "never"}`;
+  modal.classList.add("show");
+}
+
+function openModal(p) {
+  modalSerial = p.serial;
+  renderDetail();
+}
+
+function closeModal() {
+  modalSerial = null;
+  $("modal").classList.remove("show");
+}
+
+window.addEventListener("resize", renderDetail);
+
+async function refresh() {
+  try {
+    const res = await fetch(EXPORTER_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+
+    const asOf = d.fetched_at
+      ? new Date(d.fetched_at * 1000).toLocaleTimeString()
+      : "unknown";
+    const ageS = d.fetched_at ? Date.now() / 1000 - d.fetched_at : Infinity;
+
+    setVal("now", (d.wattsNow / 1000).toFixed(2), "kW");
+    $("nowAsOf").textContent = `as of ${asOf}`;
+
+    const [t, tu] = fmtEnergy(d.wattHoursToday);
+    setVal("today", t, tu);
+    const [w, wu] = fmtEnergy(d.wattHoursSevenDays);
+    setVal("week", w, wu);
+    const [l, lu] = fmtEnergy(d.wattHoursLifetime);
+    setVal("life", l, lu);
+
+    const tap = window.innerWidth < 700 ? " · tap a panel for details" : "";
+    $("tilesSum").textContent =
+      `Panels sum ${(d.tilesSumW / 1000).toFixed(2)} kW · each panel shows its last report, which can be up to 5 min old${tap}`;
+
+    renderEnergy(d.energy);
+    const total = renderArrays(d.arrays || {});
+    renderTotal(total, d.wattsNow || 0);
+    renderPanels(d.inverters || []);
+
+    if (!d.ok) {
+      setPill("offline", "offline");
+      $("asof").textContent = "Envoy not responding · exporter is running";
+      $("cards").classList.add("offline-banner");
+    } else if (ageS > STALE_DATA_S) {
+      setPill("stale", "data delayed");
+      $("asof").textContent = `Last update ${asOf}`;
+      $("cards").classList.remove("offline-banner");
+    } else {
+      setPill("online", "online");
+      $("asof").textContent = `Live data as of ${asOf}`;
+      $("cards").classList.remove("offline-banner");
+    }
+  } catch (err) {
+    setPill("offline", "unreachable");
+    $("asof").textContent = "Exporter unreachable";
+  }
+}
+
+let daylog = {};
+let hMode = "day";
+let hAnchor = null;
+
+function todayIST() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+function shiftDay(ymd, n) {
+  const d = new Date(ymd + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function shiftMonth(ymd, n) {
+  const d = new Date(ymd + "T00:00:00Z");
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 10);
+}
+function shiftYear(ymd, n) {
+  return String(Number(ymd.slice(0, 4)) + n) + ymd.slice(4);
+}
+function fmtDay(ymd) {
+  return new Date(ymd + "T00:00:00Z").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+}
+function weekdayShort(ymd) {
+  return new Date(ymd + "T00:00:00Z").toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+}
+function monthShort(ym) {
+  return new Date(ym + "-01T00:00:00Z").toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
+}
+function fmtTime(ts) {
+  return ts ? new Date(ts * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+}
+
+function periodOf() {
+  const a = hAnchor;
+  if (hMode === "day") return { days: [a], title: fmtDay(a) };
+  if (hMode === "week") {
+    // Calendar week: Sunday to Saturday, containing the anchor date.
+    const dow = new Date(a + "T00:00:00Z").getUTCDay();
+    const s = shiftDay(a, -dow);
+    const days = [];
+    for (let i = 0; i < 7; i++) days.push(shiftDay(s, i));
+    return { days, title: `${fmtDay(s)} – ${fmtDay(days[6])}` };
+  }
+  if (hMode === "month") {
+    const ym = a.slice(0, 7);
+    const days = [];
+    for (let d = ym + "-01"; d.slice(0, 7) === ym; d = shiftDay(d, 1)) days.push(d);
+    const title = new Date(ym + "-01T00:00:00Z").toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
+    return { days, title };
+  }
+  const y = a.slice(0, 4);
+  const days = [];
+  for (let d = y + "-01-01"; d.slice(0, 4) === y; d = shiftDay(d, 1)) days.push(d);
+  return { days, title: y };
+}
+
+function curvePeak(day) {
+  const curve = (daylog[day] && daylog[day].curve) || {};
+  let best = null;
+  for (const [slot, w] of Object.entries(curve)) {
+    if (!best || w > best.w) best = { w, slot: Number(slot) };
+  }
+  return best;
+}
+
+function slotTime(day, slot) {
+  return Date.parse(`${day}T00:00:00+05:30`) / 1000 + slot * 300;
+}
+
+function hourlyWh(day) {
+  const hours = new Array(24).fill(0);
+  const ec = (energyDay[day] && energyDay[day].curve) || {};
+  const dc = (daylog[day] && daylog[day].curve) || {};
+  const slots = new Set([
+    ...Object.keys(ec).filter((k) => ec[k].sol !== undefined),
+    ...Object.keys(dc),
+  ]);
+  for (const k of slots) {
+    const w = ec[k] && ec[k].sol !== undefined ? ec[k].sol : dc[k];
+    hours[Math.floor(Number(k) / 12)] += (w * 5) / 60;
+  }
+  return hours;
+}
+
+function hourLabel(h) {
+  return String(h);
+}
+
+function dayStats(d) {
+  const r = daylog[d];
+  let peakW = r ? r.peakW || 0 : 0;
+  let peakAt = r ? r.peakAt : null;
+  const cp = curvePeak(d);
+  if (cp && cp.w > peakW) {
+    peakW = cp.w;
+    peakAt = slotTime(d, cp.slot);
+  }
+  return { d, has: !!r, wh: r ? r.wh || 0 : 0, peakW, peakAt };
+}
+
+const LEGEND = '<span style="color:#4da3ff">■</span> recorded &nbsp; <span style="color:#2fbf71">■</span> best &nbsp; <span style="color:#2a2f38">■</span> no record · tap a bar for details';
+
+function openInfo(title, text, openFn) {
+  $("infoTitle").textContent = title;
+  $("infoBody").textContent = text;
+  const btn = $("infoBtn");
+  if (openFn) {
+    btn.style.display = "inline-block";
+    btn.onclick = () => { closeInfo(); openFn(); };
+  } else {
+    btn.style.display = "none";
+  }
+  $("infoModal").classList.add("show");
+}
+
+function closeInfo() {
+  $("infoModal").classList.remove("show");
+}
+
+function fmtKwh(wh) {
+  const k = wh / 1000;
+  return k < 10 ? k.toFixed(2) : k.toFixed(1);
+}
+
+let lastDraw = null;
+
+function drawBars(items, bestKey) {
+  lastDraw = { items, bestKey };
+  const bars = $("bars");
+  bars.replaceChildren();
+  // Space available per bar decides the layout, not the number of bars.
+  const cw = bars.clientWidth || 300;
+  const slot = (cw - 16) / Math.max(items.length, 1);
+  const vert = slot < 26;
+  const step = slot < 12 ? 5 : slot < 18 ? 2 : 1;
+  bars.classList.toggle("vert", vert);
+  const max = Math.max(1, ...items.map((i) => i.wh));
+  items.forEach((it, i) => {
+    const bar = document.createElement("div");
+    bar.className = "bar" + (!it.has ? " empty" : "") + (it.key === bestKey ? " best" : "");
+    bar.title = it.title;
+    const px = it.has ? Math.max(2, Math.round((it.wh / max) * 120)) : 2;
+    const fill = document.createElement("div");
+    fill.className = "fill";
+    fill.style.height = px + "px";
+    if (it.has && px >= (vert ? 34 : 18)) {
+      const t = document.createElement("span");
+      t.className = "bv";
+      t.textContent = fmtKwh(it.wh);
+      fill.append(t);
+    }
+    const lab = document.createElement("div");
+    lab.className = "bl";
+    lab.textContent = (i % step === 0 || i === items.length - 1) ? it.label : "";
+    bar.append(fill, lab);
+    bar.onclick = it.onTap;
+    bars.append(bar);
+  });
+}
+
+window.addEventListener("resize", () => {
+  if (lastDraw) drawBars(lastDraw.items, lastDraw.bestKey);
+});
+
+function renderProdView() {
+  if (!hAnchor) hAnchor = todayIST();
+  const { days, title } = periodOf();
+  $("htitle").textContent = title;
+  document.querySelectorAll(".htabs button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.m === hMode));
+  $("hhint").innerHTML = LEGEND;
+
+  const stat = (label, value, sub) =>
+    `<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="meta">${sub || ""}</div></div>`;
+  const kwh = (wh) => `${fmtKwh(wh)}<span class="unit">kWh</span>`;
+
+  if (hMode === "day") {
+    const d = hAnchor;
+    const s = dayStats(d);
+    const hours = hourlyWh(d);
+    const curve = (daylog[d] && daylog[d].curve) || {};
+    let bestH = -1;
+    hours.forEach((x, i) => {
+      if (x > 0 && (bestH < 0 || x > hours[bestH])) bestH = i;
+    });
+    $("hsum").innerHTML =
+      stat("Total", kwh(s.wh), s.has ? "energy this day" : "no record") +
+      stat("Peak output", s.peakW ? `${s.peakW}<span class="unit">W</span>` : "--",
+           s.peakAt ? fmtTime(s.peakAt) : "no data") +
+      stat("Best hour", bestH >= 0 ? kwh(hours[bestH]) : "--",
+           bestH >= 0 ? `${bestH}-${(bestH + 1) % 24}` : "no hourly data") +
+      stat("Hours recorded", `${hours.filter((x) => x > 0).length}<span class="unit">of 24</span>`, "");
+    if (!hours.some((x) => x > 0)) {
+      $("hhint").innerHTML = LEGEND + "<br>No hourly data for this day yet.";
+    }
+
+    const items = hours.map((wh, h) => {
+      const slots = [];
+      for (let k = h * 12; k < h * 12 + 12; k++) {
+        if (curve[String(k)] !== undefined) slots.push(curve[String(k)]);
+      }
+      const avg = slots.length ? Math.round(slots.reduce((a, b) => a + b, 0) / slots.length) : 0;
+      const top = slots.length ? Math.max(...slots) : 0;
+      const hh = String(h).padStart(2, "0");
+      const hh2 = String((h + 1) % 24).padStart(2, "0");
+      return {
+        key: h,
+        label: String(h),
+        wh,
+        has: wh > 0,
+        title: `${hh}:00 · ${fmtKwh(wh)} kWh`,
+        onTap: () => openInfo(`${fmtDay(d)}, ${hh}:00 to ${hh2}:00`,
+          slots.length
+            ? `Energy: ${fmtKwh(wh)} kWh\nAverage output: ${avg} W\nHighest reading: ${top} W\nReadings: ${slots.length} (one every 5 min)`
+            : "No readings for this hour."),
+      };
+    });
+    drawBars(items, bestH);
+    return;
+  }
+
+  const recs = days.map(dayStats);
+  const recorded = recs.filter((r) => r.has);
+  const total = recs.reduce((sum, r) => sum + r.wh, 0);
+  const best = recorded.reduce((b, r) => (!b || r.wh > b.wh ? r : b), null);
+  const peak = recs.reduce((b, r) => (!b || r.peakW > b.peakW ? r : b), null);
+  const avg = recorded.length ? total / recorded.length : 0;
+
+  $("hsum").innerHTML =
+    stat("Total", kwh(total), `${recorded.length} of ${days.filter((d) => d <= todayIST()).length} days so far recorded`) +
+    stat("Average", kwh(avg), "per recorded day") +
+    stat("Best day", best ? kwh(best.wh) : "--", best ? fmtDay(best.d) : "no data") +
+    stat("Peak output", peak && peak.peakW ? `${peak.peakW}<span class="unit">W</span>` : "--",
+         peak && peak.peakW ? `${fmtDay(peak.d)} · ${fmtTime(peak.peakAt)}` : "no data");
+
+  if (hMode === "year") {
+    const byMonth = {};
+    for (const r of recs) {
+      const k = r.d.slice(0, 7);
+      byMonth[k] = byMonth[k] || { key: k, wh: 0, has: false, n: 0 };
+      byMonth[k].wh += r.wh;
+      byMonth[k].has = byMonth[k].has || r.has;
+      if (r.has) byMonth[k].n += 1;
+    }
+    const items = Object.values(byMonth).map((m) => ({
+      key: m.key,
+      label: monthShort(m.key),
+      wh: m.wh,
+      has: m.has,
+      title: `${monthShort(m.key)} · ${fmtKwh(m.wh)} kWh`,
+      onTap: () => {
+        const longName = new Date(m.key + "-01T00:00:00Z").toLocaleDateString(undefined,
+          { month: "long", year: "numeric", timeZone: "UTC" });
+        openInfo(longName,
+          `Energy: ${fmtKwh(m.wh)} kWh\nDays recorded: ${m.n}`,
+          () => { hMode = "month"; hAnchor = m.key + "-01"; renderHistory(); });
+      },
+    }));
+    drawBars(items, null);
+    return;
+  }
+
+  const items = recs.map((r) => ({
+    key: r.d,
+    label: hMode === "week" ? weekdayShort(r.d) : String(Number(r.d.slice(8))),
+    wh: r.wh,
+    has: r.has,
+    title: `${fmtDay(r.d)} · ${fmtKwh(r.wh)} kWh`,
+    onTap: () => {
+      const text = r.has
+        ? `Energy: ${fmtKwh(r.wh)} kWh\nPeak output: ${r.peakW || 0} W${r.peakAt ? " at " + fmtTime(r.peakAt) : ""}`
+        : "No record for this day.";
+      openInfo(fmtDay(r.d), text,
+        () => { hMode = "day"; hAnchor = r.d; renderHistory(); });
+    },
+  }));
+  drawBars(items, best ? best.d : null);
+}
+
+function setMode(m) { hMode = m; renderHistory(); }
+function step(n) {
+  if (!hAnchor) hAnchor = todayIST();
+  if (hMode === "day") hAnchor = shiftDay(hAnchor, n);
+  else if (hMode === "week") hAnchor = shiftDay(hAnchor, 7 * n);
+  else if (hMode === "month") hAnchor = shiftMonth(hAnchor, n);
+  else hAnchor = shiftYear(hAnchor, n);
+  renderHistory();
+}
+function goToday() { hAnchor = todayIST(); renderHistory(); }
+
+async function loadHistory() {
+  try {
+    const r = await fetch(EXPORTER_URL.replace("/json", "/history"), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    daylog = await r.json();
+    renderHistory();
+  } catch (e) {
+    // keep the last loaded history
+  }
+}
+
+renderHistory();
+loadHistory();
+setInterval(loadHistory, 60000);
+loadEnergy();
+setInterval(loadEnergy, 60000);
+refresh();
+setInterval(refresh, POLL_MS);
+</script>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="sheet-head"><span id="modalTitle"></span><button onclick="closeModal()">&times;</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="modal" id="infoModal" onclick="if(event.target===this)closeInfo()">
+  <div class="sheet">
+    <div class="sheet-head"><span id="infoTitle"></span><button onclick="closeInfo()">&times;</button></div>
+    <div id="infoBody" style="font-size:14px;line-height:1.7;white-space:pre-line;"></div>
+    <button id="infoBtn" style="display:none;margin-top:14px;background:var(--card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;">Open this period</button>
+  </div>
+</div>
+</body>
+</html>

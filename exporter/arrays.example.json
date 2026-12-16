@@ -1,0 +1,5 @@
+{
+  "Red phase": ["SERIAL_1", "SERIAL_2", "SERIAL_3"],
+  "Blue phase": ["SERIAL_4", "SERIAL_5", "SERIAL_6", "SERIAL_7"],
+  "Yellow phase": ["SERIAL_8", "SERIAL_9", "SERIAL_10"]
+}

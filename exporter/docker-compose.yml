@@ -1,0 +1,12 @@
+services:
+  envoy-exporter:
+    image: python:3.12-slim
+    container_name: envoy-exporter
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./:/app
+    env_file: .env
+    command: sh -c "pip install -q requests && python exporter.py"
+    ports:
+      - "9877:9877"

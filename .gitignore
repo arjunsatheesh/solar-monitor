@@ -1,0 +1,5 @@
+.env
+*.json
+!arrays.example.json
+*.bak*
+__pycache__/
